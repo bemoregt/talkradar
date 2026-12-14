@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TalkRadar — 회의에서 누가 가장 말을 많이 했는지 찾아주는 macOS 앱</title>
+<meta name="description" content="회의 녹음 파일 하나로 화자를 자동으로 분리해서, 누가 가장 말을 많이/적게, 크게/작게, 빠르게/느리게, 고음/저음으로 말했는지 찾아주는 macOS 앱.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f1115;
+    --panel: #161a22;
+    --panel-2: #1c212b;
+    --border: #2b3244;
+    --text: #f1f3f7;
+    --text-dim: #adb6c5;
+    --accent: #4c6ef5;
+    --accent-soft: #93a6fa;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
+    line-height: 1.7;
+  }
+  h1, h2 { font-family: "IBM Plex Sans KR", -apple-system, sans-serif; text-wrap: balance; }
+
+  .wrap { max-width: 920px; margin: 0 auto; padding: 0 24px; }
+
+  header.hero {
+    padding: 88px 0 56px;
+    text-align: center;
+  }
+  .icon {
+    width: 96px; height: 96px;
+    border-radius: 22px;
+    margin: 0 auto 24px;
+    display: block;
+    box-shadow: 0 12px 32px rgba(76,110,245,0.35);
+  }
+  h1 {
+    font-size: clamp(2rem, 5vw, 2.8rem);
+    font-weight: 700;
+    margin: 0 0 16px;
+    letter-spacing: -0.01em;
+  }
+  .tagline {
+    color: var(--text-dim);
+    font-size: 1.15rem;
+    max-width: 580px;
+    margin: 0 auto 28px;
+  }
+
+  .install {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 10px 14px 20px;
+    max-width: 100%;
+  }
+  .install code {
+    font-family: "SF Mono", Menlo, monospace;
+    font-size: 0.98rem;
+    color: var(--accent-soft);
+    white-space: nowrap;
+    overflow-x: auto;
+  }
+  .install button {
+    flex-shrink: 0;
+    background: var(--accent);
+    color: #0b1020;
+    border: none;
+    border-radius: 8px;
+    padding: 9px 16px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .install button:hover { background: var(--accent-soft); }
+  .install-row { display: flex; justify-content: center; margin-bottom: 14px; }
+  .alt-install {
+    color: var(--text-dim);
+    font-size: 0.9rem;
+  }
+  .alt-install code { color: var(--text-dim); }
+
+  .run-row {
+    display: flex;
+    justify-content: center;
+    margin-top: 10px;
+  }
+
+  .notice {
+    display: inline-block;
+    margin: 18px auto 0;
+    background: rgba(76,110,245,0.12);
+    border: 1px solid rgba(76,110,245,0.35);
+    color: var(--accent-soft);
+    border-radius: 10px;
+    padding: 10px 16px;
+    font-size: 0.88rem;
+    max-width: 560px;
+  }
+
+  .shot {
+    max-width: 640px;
+    width: 100%;
+    border-radius: 16px;
+    border: 1px solid var(--border);
+    box-shadow: 0 24px 64px rgba(0,0,0,0.45);
+    margin: 48px auto 64px;
+    display: block;
+  }
+
+  .features {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+    margin: 64px 0;
+  }
+  .feature {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 22px 20px;
+  }
+  .feature h2 {
+    font-size: 1.05rem;
+    margin: 0 0 8px;
+  }
+  .feature p {
+    color: var(--text-dim);
+    font-size: 0.92rem;
+    margin: 0;
+  }
+
+  .formula {
+    background: var(--panel-2);
+    border-left: 4px solid var(--accent);
+    border-radius: 10px;
+    padding: 20px 24px;
+    margin-bottom: 32px;
+  }
+  .formula h2 { font-size: 1.1rem; margin: 0 0 10px; }
+  .formula p { color: var(--text-dim); margin: 0 0 8px; font-size: 0.95rem; }
+  .formula ol { color: var(--text-dim); font-size: 0.95rem; margin: 0; padding-left: 1.2em; }
+  .formula li { margin-bottom: 6px; }
+  .formula code {
+    font-family: "SF Mono", Menlo, monospace;
+    color: var(--accent-soft);
+    background: rgba(255,255,255,0.06);
+    padding: 2px 6px;
+    border-radius: 5px;
+  }
+  .formula a { color: var(--accent-soft); }
+
+  footer {
+    text-align: center;
+    color: var(--text-dim);
+    font-size: 0.9rem;
+    padding: 32px 0 72px;
+    border-top: 1px solid var(--border);
+    margin-top: 32px;
+  }
+  footer a { color: var(--accent-soft); text-decoration: none; }
+  footer a:hover { text-decoration: underline; }
+
+  @media (max-width: 640px) {
+    .features { grid-template-columns: 1fr; }
+    .install { flex-direction: column; align-items: stretch; }
+    .install code { white-space: normal; word-break: break-all; }
+  }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="hero">
+      <img class="icon" src="assets/icon.png" alt="TalkRadar 아이콘">
+      <h1>TalkRadar</h1>
+      <p class="tagline">회의 녹음 파일 하나로 화자를 자동으로 분리해서, 누가 가장 말을 많이/적게, 크게/작게, 빠르게/느리게, 고음/저음으로 말했는지 찾아주는 macOS 앱</p>
+
+      <div class="install-row">
+        <div class="install">
+          <code id="install-cmd">brew install --cask bemoregt/tap/talkradar</code>
+          <button onclick="copyInstall('install-cmd', this)">복사</button>
+        </div>
+      </div>
+      <div class="run-row">
+        <div class="install">
+          <code id="run-cmd">open -a TalkRadar</code>
+          <button onclick="copyInstall('run-cmd', this)">복사</button>
+        </div>
+      </div>
+
+      <div class="notice">⚠️ 최초 실행 시 무료 Hugging Face 계정과 토큰이 필요합니다 (아래 "최초 실행 전 준비" 참고)</div>
+    </header>
+
+    <img class="shot" src="assets/screenshot.png" alt="TalkRadar 앱 스크린샷 — 화자별 10가지 통계 카드와 상세 테이블">
+
+    <section class="features">
+      <div class="feature">
+        <h2>🗣️ 자동 화자 분리</h2>
+        <p>pyannote.audio 기반 diarization으로 녹음 파일 안의 화자를 자동으로 구분합니다. 몇 명이 참여했는지 몰라도 됩니다.</p>
+      </div>
+      <div class="feature">
+        <h2>📊 화자별 10가지 순위</h2>
+        <p>가장 자주/안 말한 사람, 가장 오래/짧게 말한 사람, 가장 크게/작게, 가장 고음/저음, 가장 빠르게/느리게 말한 사람을 카드로 보여줍니다.</p>
+      </div>
+      <div class="feature">
+        <h2>✏️ 이름 변경 &amp; 샘플 재생</h2>
+        <p>SPEAKER_00 같은 식별자를 실제 이름으로 바꾸고, 버튼 한 번으로 그 사람 목소리 샘플을 바로 들어볼 수 있습니다.</p>
+      </div>
+      <div class="feature">
+        <h2>🔒 로컬 처리</h2>
+        <p>녹음 파일과 분석 결과는 어디에도 업로드되지 않고 내 컴퓨터 안에서만 처리됩니다. (화자 분리 모델 자체는 최초 1회 Hugging Face에서 내려받습니다.)</p>
+      </div>
+    </section>
+
+    <div class="formula">
+      <h2>최초 실행 전 준비 (한 번만 하면 됩니다)</h2>
+      <ol>
+        <li><a href="https://huggingface.co/join" target="_blank" rel="noopener">huggingface.co</a>에서 무료 계정을 만들고, <a href="https://huggingface.co/settings/tokens" target="_blank" rel="noopener">설정 → Access Tokens</a>에서 Read 권한 토큰을 발급받습니다.</li>
+        <li>로그인한 상태로 <a href="https://huggingface.co/pyannote/speaker-diarization-3.1" target="_blank" rel="noopener">pyannote/speaker-diarization-3.1</a>, <a href="https://huggingface.co/pyannote/segmentation-3.0" target="_blank" rel="noopener">pyannote/segmentation-3.0</a>, <a href="https://huggingface.co/pyannote/speaker-diarization-community-1" target="_blank" rel="noopener">pyannote/speaker-diarization-community-1</a> 세 모델 페이지에서 "Agree and access repository"를 눌러 이용 약관에 동의합니다.</li>
+        <li>TalkRadar를 열고 발급받은 토큰(<code>hf_...</code>)을 붙여넣은 뒤 "저장"을 누르면, 그 다음부터는 바로 "분석 시작"만 누르면 됩니다.</li>
+      </ol>
+    </div>
+
+    <div class="formula">
+      <h2>어떻게 동작하나요</h2>
+      <p>화자 분리 결과로 나온 발언 구간마다 음량(RMS → dB)과 음정(F0, <code>librosa.pyin</code>)을 측정하고,
+      에너지 포락선의 피크 개수로 말하기 속도를 추정합니다.</p>
+      <p>이 값들을 화자별로 발언 시간 가중 평균 내서, 10가지 항목의 1위·꼴찌를 찾아 카드로 보여줍니다.</p>
+    </div>
+
+    <footer>
+      <p><a href="https://github.com/bemoregt/talkradar">GitHub 저장소</a> · MIT License</p>
+    </footer>
+  </div>
+
+  <script>
+    function copyInstall(codeId, btn) {
+      const text = document.getElementById(codeId).textContent;
+      navigator.clipboard.writeText(text).then(() => {
+        const original = btn.textContent;
+        btn.textContent = '복사됨!';
+        setTimeout(() => { btn.textContent = original; }, 1500);
+      });
+    }
+  </script>
+</body>
+</html>
